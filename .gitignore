@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env*
+!.env.example
+.vercel/
+voice_model/
+# Private planning notes, not part of the project
+docs/reference/
