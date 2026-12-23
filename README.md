@@ -8,7 +8,9 @@ Educational simulation only. Do not enter real student or resident details.
 
 You need Python 3.12, [Ollama](https://ollama.com), and Chrome or Edge for voice. It was built and tested on an RTX 4050 laptop GPU with 6 GB; without a GPU, replies will be much slower.
 
-Run these from this folder:
+**Easiest way:** install Python 3.12 and Ollama, download this repo (**Code > Download ZIP**, then unzip it), and double-click `start-demo.bat`. It downloads whatever is missing (about 4 GB the first time), starts Margaret and opens her in your browser. Close its window to stop. Windows may warn about a downloaded file: choose **More info > Run anyway** if you trust this repo.
+
+**Or set it up by hand.** Run these from this folder:
 
 ```powershell
 ollama pull qwen3.5:4b
