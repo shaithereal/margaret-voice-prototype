@@ -52,7 +52,7 @@ _warm = threading.Event()
 
 def _warm_up():
     try:
-        margaret.ask([{"role": "user", "content": "Hello"}], 0, max_tokens=1)
+        margaret.ask_local([{"role": "user", "content": "Hello"}], 0, max_tokens=1)  # keeps the backup ready too
         _warm.set()
     except margaret.ModelUnavailable:
         pass  # /api/health reports it, and the first message tries again
@@ -149,7 +149,8 @@ def _view(session: Session, reply: str | None = None, notice: str | None = None,
 @app.get("/api/health")
 def health():
     installed = margaret.model_ready()
-    return {"model": margaret.MODEL, "installed": installed, "ready": installed and _warm.is_set(), "voice": voice.available()}
+    return {"model": margaret.MODEL, "installed": installed, "ready": bool(margaret.GROQ_KEY) or (installed and _warm.is_set()),
+            "groq": bool(margaret.GROQ_KEY), "voice": voice.available()}
 
 
 @app.post("/api/sessions", status_code=201)

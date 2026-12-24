@@ -1,7 +1,13 @@
-"""The three Qwen jobs: label the student's message, speak as Margaret, word the feedback."""
+"""The three AI jobs: label the student's message, speak as Margaret, word the feedback.
+
+With a Groq key, Groq does them and the local model steps in when Groq can't. Without one, everything stays local.
+"""
 import json
+import logging
 import os
 import re
+import time
+from pathlib import Path
 
 import httpx
 
@@ -16,6 +22,20 @@ OPENING = "Oh, hello dear. If it's about that shower, I don't want one just now,
 FALLBACK = "I've lost my thread. I don't want a shower just now."
 FALLBACK_AGREED = "I've lost my thread. What were we saying?"
 
+GROQ_MODEL = "qwen/qwen3.8-27b"
+
+
+def _read_key() -> str:
+    """From the environment, or from a private .env file beside this project (never uploaded)."""
+    file = Path(__file__).parent.parent / ".env"
+    lines = file.read_text(encoding="utf-8-sig").splitlines() if file.exists() else []
+    saved = next((line.split("=", 1)[1].strip().strip("\"'") for line in lines if line.startswith("GROQ_API_KEY=")), "")
+    return os.getenv("GROQ_API_KEY", "").strip() or saved
+
+
+GROQ_KEY = _read_key()
+_groq = httpx.Client(base_url="https://api.groq.com/openai/v1", timeout=8, trust_env=False)
+_groq_rests_until = 0.0
 _client = httpx.Client(
     base_url=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434"), timeout=90, trust_env=False)
 
@@ -25,6 +45,45 @@ class ModelUnavailable(Exception):
 
 
 def ask(messages: list[dict], temperature: float, schema: dict | None = None, max_tokens: int = 160) -> str:
+    if GROQ_KEY and time.monotonic() >= _groq_rests_until:
+        try:
+            return _ask_groq(messages, temperature, schema, max_tokens)
+        except (httpx.HTTPError, LookupError, TypeError, ValueError) as error:
+            _rest_groq(error)
+    return ask_local(messages, temperature, schema, max_tokens)
+
+
+def _ask_groq(messages: list[dict], temperature: float, schema: dict | None, max_tokens: int) -> str:
+    body = {"model": GROQ_MODEL, "messages": messages, "temperature": temperature,
+            "max_completion_tokens": max_tokens, "reasoning_effort": "none"}
+    if schema:
+        # maxItems keeps the small local model from rambling. Groq doesn't list it as supported.
+        fields = {name: {k: v for k, v in rule.items() if k != "maxItems"} for name, rule in schema["properties"].items()}
+        body["response_format"] = {"type": "json_schema", "json_schema": {
+            "name": "answer", "strict": True, "schema": {**schema, "properties": fields, "additionalProperties": False}}}
+    response = _groq.post("/chat/completions", json=body, headers={"Authorization": f"Bearer {GROQ_KEY}"})
+    response.raise_for_status()
+    content = response.json()["choices"][0]["message"]["content"]
+    if not content:
+        raise ValueError("empty answer")
+    return content
+
+
+def _rest_groq(error: Exception) -> None:
+    """Leave Groq alone for a while, so students don't wait for it to fail on every message."""
+    global _groq_rests_until
+    response = getattr(error, "response", None)
+    try:
+        seconds = float(response.headers["retry-after"])
+    except (AttributeError, LookupError, ValueError):
+        seconds = 60
+    _groq_rests_until = time.monotonic() + min(max(seconds, 1), 3600)
+    # The status only: never the key or what the student typed.
+    logging.getLogger("uvicorn.error").warning(
+        "Groq is unavailable (%s). Using the local model.", response.status_code if response is not None else type(error).__name__)
+
+
+def ask_local(messages: list[dict], temperature: float, schema: dict | None = None, max_tokens: int = 160) -> str:
     body = {
         "model": MODEL, "messages": messages, "stream": False,
         "think": False,  # thinking is slow and can use the whole reply budget
@@ -198,7 +257,7 @@ Explain the effect on Margaret of what the student said. The student only talked
 
 
 def word_feedback(scores: dict[str, dict]) -> dict[str, dict]:
-    """Qwen may only reword the comment. Scores, quotes and suggestions stay as Python set them."""
+    """The AI may only reword the comment. Scores, quotes and suggestions stay as Python set them."""
     assessed = {name: item for name, item in scores.items() if item["score"] is not None}
     if not assessed:
         return scores
@@ -220,6 +279,8 @@ def word_feedback(scores: dict[str, dict]) -> dict[str, dict]:
 
 
 def model_ready() -> bool:
+    if GROQ_KEY:
+        return True
     try:
         response = _client.get("/api/tags", timeout=3)
         response.raise_for_status()
