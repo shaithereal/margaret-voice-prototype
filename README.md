@@ -46,7 +46,7 @@ Start it:
 python -m uvicorn backend.main:app --port 8000
 ```
 
-Open <http://localhost:8000>. Press **Speak**, allow the microphone, and talk. Your message is sent when you stop. You can always type instead.
+Open <http://localhost:8000>. Press **Speak**, allow the microphone, and talk. Take your time: your message is sent when you press **Done**. You can always type instead.
 
 ## How it works
 
