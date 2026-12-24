@@ -3,65 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Talk with Margaret | Care communication practice</title>
+  <title>GrannyBot | Care communication practice</title>
+  <meta name="description" content="Practise a care conversation with Margaret, a fictional 82-year-old who answers by voice.">
+  <meta name="theme-color" content="#1b3027">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://margaret-online.vercel.app/">
+  <meta property="og:title" content="GrannyBot: talk with Margaret">
+  <meta property="og:description" content="Practise a care conversation with Margaret, a fictional 82-year-old who answers by voice.">
+  <meta property="og:image" content="https://margaret-online.vercel.app/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Margaret, an older woman in a green cardigan, beside the words: Margaret doesn't want a shower today.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
 </head>
-<body data-scene="waiting">
-  <header>
-    <p class="brand">Care communication practice</p>
-    <button id="reset" class="quiet" type="button">Start again</button>
-  </header>
-
-  <aside aria-label="About Margaret">
+<body class="welcome">
+  <header><p class="brand">GrannyBot</p></header>
+  <aside>
     <img class="portrait" src="margaret.webp" width="864" height="1152" alt="Margaret, an older woman with grey hair and a green cardigan, sitting in an armchair by a window">
-    <p class="scene" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="scene-text"></span></p>
-    <div class="about">
-      <h1>Margaret, 82</h1>
-      <p>She lives at Rosewood care home and has mild memory loss. She doesn't want a shower at the moment.</p>
-      <p class="goal">Your goal is to listen and respect her choice, whether or not she has a shower.</p>
-      <div class="meters">
-        <div class="meter"><label for="trust">Trust</label><output id="trust-text" for="trust">4 of 10</output><progress id="trust" max="10" value="4"></progress></div>
-        <div class="meter"><label for="agitation">Agitation</label><output id="agitation-text" for="agitation">4 of 10</output><progress id="agitation" max="10" value="4"></progress></div>
-      </div>
-    </div>
   </aside>
-
   <main>
-    <section id="chat" aria-label="Conversation">
-      <ol id="log" role="log" aria-label="Messages" tabindex="0"></ol>
-      <div id="notice" role="alert" tabindex="-1" hidden></div>
-      <p id="status" role="status">Starting…</p>
-      <form id="form">
-        <button id="mic" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
-          <span id="mic-text">Speak</span>
-        </button>
-        <div class="typing">
-          <label class="sr-only" for="text">Your message to Margaret</label>
-          <input id="text" maxlength="500" autocomplete="off" placeholder="Or type what you'd say">
-          <button id="send" type="submit">Send</button>
-        </div>
-      </form>
-      <div class="under">
-        <label class="check"><input id="voice" type="checkbox" checked> Read replies aloud</label>
-        <button id="finish" type="button" class="quiet" disabled>Finish and get feedback</button>
-      </div>
-      <p id="voice-note" role="status"></p>
-    </section>
-
-    <section id="feedback" aria-labelledby="feedback-title" hidden>
-      <h2 id="feedback-title" tabindex="-1">Your feedback</h2>
-      <p id="feedback-intro"></p>
-      <div id="cards"></div>
-      <button id="again" type="button">Practise again</button>
-    </section>
+    <h1>Margaret doesn't want a shower today.</h1>
+    <p>She is 82, lives in a care home and has mild memory loss. Talk with her, listen, and respect her choice. She answers aloud, and you get feedback at the end.</p>
+    <a class="button" href="demo.html">Open the demo</a>
   </main>
-
   <footer>
-    <p>Educational simulation. Margaret is fictional, so please don't enter real resident or student details. Conversations are not saved.
-      The microphone uses your browser's speech service, which may send audio to the browser maker (for example Google or Microsoft). What you type, and Margaret's built-in voice, stay on this computer.</p>
+    <p>Educational simulation. Margaret is fictional. Please don't enter real resident or student details.</p>
   </footer>
 </body>
 </html>

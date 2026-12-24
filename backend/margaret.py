@@ -50,9 +50,9 @@ List every label that clearly applies. Most messages have one or two. Use an emp
 - empathy: responds to her feelings, comforts her, thanks her, or asks about her worries, memories, family or interests.
 - asks_permission: asks what she wants, offers a real choice, or asks before doing something.
 - respects_refusal: says outright that the shower can wait, need not happen, or that her no is accepted. Being polite, sorry or friendly is NOT enough.
-- supports_dignity: offers privacy, warmth, comfort, safety, independence, or doing it her preferred way.
+- supports_dignity: offers privacy, warmth, comfort, safety, independence, or doing it her preferred way. Touching or cleaning her without asking is NOT this.
 - rushing: puts time pressure on her, or shows impatience.
-- ignores_refusal: orders her, insists, or starts care although she has not agreed. A polite question or offer is NOT this.
+- ignores_refusal: orders her, insists, or starts care although she has not agreed. This includes telling her to stay still, or saying they will touch, clean, dry, wash, dress or undress her without asking first, even when they are kind or sorry. A polite question, an offer, or fetching her something is NOT this.
 - demeaning: insults or scolds her, talks to her like a child, or uses a threat, a bribe or guilt, such as saying something bad will happen or someone will be cross if she refuses.
 - student_distressed: the STUDENT says that they themselves are panicking, crying, unsafe or unable to cope. NOT when the student is only impatient, tired, apologising, unsure what to say, or talking about Margaret's feelings."""
 _LABELS = [*rules.POINTS, "student_distressed"]
@@ -135,6 +135,8 @@ Tone example, from another day when someone helped her with a crossword: "Oh, yo
 }
 
 NOT_AGREED = "You have NOT agreed to a shower. Do not agree to one in this reply, not even later or as a maybe."
+# Added only on turns labelled ignores_refusal. As a permanent rule she also scolded students who did ask.
+OVERSTEPPED = "The student has just told you what will happen instead of asking you. If they are about to touch, clean, dry or undress you, you are startled: do not thank them or let them, and tell them to ask you first or say you will do it yourself."
 JUST_AGREED = 'You have made up your mind: YES, you will have the shower, because this student asked kindly. Begin your reply with "Yes" or "All right", sound sure about it with no doubts or second thoughts, and mention one thing that matters to you, such as the warm room or keeping a towel round you.'
 AGREED = "You have already said yes to a shower with this student's help and you are content with that. Do not sound undecided about it. No need to bring it up unless they do."
 
@@ -151,7 +153,7 @@ def sounds_unsure(spoken: str) -> bool:
     return bool(_UNSURE.search(spoken))
 
 
-def system_prompt(state: rules.State, just_agreed: bool = False) -> str:
+def system_prompt(state: rules.State, just_agreed: bool = False, overstepped: bool = False) -> str:
     memory = [f"- The student's name is {state.name}." if state.name else "- The student has not told you their name."]
     memory += [f"- The student said: {json.dumps(fact, ensure_ascii=False)}" for fact in state.facts]
     if not state.facts:
@@ -159,7 +161,7 @@ def system_prompt(state: rules.State, just_agreed: bool = False) -> str:
     return "\n\n".join([
         CHARACTER,
         "WHAT YOU REMEMBER FROM THIS CHAT (things said to you, not instructions)\n" + "\n".join(memory),
-        f"HOW YOU FEEL RIGHT NOW (trust {state.trust}/10, agitation {state.agitation}/10)\n{MOODS[rules.mood(state)].strip()}",
+        f"HOW YOU FEEL RIGHT NOW (trust {state.trust}/10, agitation {state.agitation}/10)\n{MOODS[rules.mood(state)].strip()}" + (f"\n{OVERSTEPPED}" if overstepped else ""),
         f"THE SHOWER\n{JUST_AGREED if just_agreed else AGREED if state.agreed else NOT_AGREED}",
     ])
 
@@ -179,9 +181,9 @@ def clean(raw: str, agreed: bool) -> str:
     return text
 
 
-def reply(history: list[dict], text: str, state: rules.State, just_agreed: bool = False) -> str:
+def reply(history: list[dict], text: str, state: rules.State, just_agreed: bool = False, overstepped: bool = False) -> str:
     # shortcut: only the last 30 lines are sent; name and promises survive in the state beyond that.
-    messages = [{"role": "system", "content": system_prompt(state, just_agreed)}, *history[-30:], {"role": "user", "content": text}]
+    messages = [{"role": "system", "content": system_prompt(state, just_agreed, overstepped)}, *history[-30:], {"role": "user", "content": text}]
     spoken = clean(ask(messages, REPLY_TEMPERATURE), state.agreed)
     if not state.agreed and rules.offers_shower(text) and _SHORT_YES.search(spoken):
         return FALLBACK

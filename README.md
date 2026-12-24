@@ -1,6 +1,15 @@
-# Margaret voice prototype
+# GrannyBot: the Margaret voice prototype
 
 A web page where a care student talks with **Margaret**, a fictional 82-year-old resident with mild memory loss who doesn't want a shower. She answers by voice, reacts to how she is spoken to, and the session ends with feedback on communication, consent and dignity.
+
+![Margaret in her armchair beside the conversation. After the student offers her tea, her shoulders relax and she smiles.](docs/screenshot.jpg)
+
+**[Try the live demo](https://grannybot-ai.vercel.app)**. No login needed. It runs on the author's own computer, so it may sometimes be offline.
+
+- **She reacts to how you speak.** Listening builds trust, and pressure makes her upset. Her voice and body language follow her mood.
+- **She can't be pushed into saying yes.** Plain code, not the AI, decides when she may agree.
+- **A distressed student comes first.** The role-play stops and they are sent to their trainer.
+- **You reflect before you are scored.** The feedback then quotes your own words.
 
 Educational simulation only. Do not enter real student or resident details.
 
@@ -43,7 +52,7 @@ Open <http://localhost:8000>. Press **Speak**, allow the microphone, and talk. Y
 
 | File | Job |
 |---|---|
-| `backend/rules.py` | Mood, consent, safety stop, memory and scores. Plain Python, no AI. |
+| `backend/rules.py` | Mood, body language, consent, safety stop, memory and scores. Plain Python, no AI. |
 | `backend/margaret.py` | The three Qwen jobs and their prompts. |
 | `backend/voice.py` | Margaret's British voice, made on this computer: a blended voice, plus layers that age it and add mood and hesitations. The written reply stays free of the added stammers. |
 | `backend/main.py` | The web server and in-memory sessions. |
@@ -81,6 +90,20 @@ python -m tests.live_check consent
 ```powershell
 python -m tests.live_check speech
 ```
+
+## Online demo (this branch only)
+
+Vercel serves the page and passes `/api` through an ngrok tunnel to the owner's computer, so the demo works only while that computer is on. `go-online.bat` starts it. There is no password: the API accepts up to 40 requests a minute from each visitor and 120 in total. To lock it, set `MARGARET_PASSWORD` before running `go-online.bat`.
+
+What visitors type passes through Vercel and ngrok. The points below describe the version that runs on your own computer.
+
+## Related work
+
+These informed the design or point the same way. No code was copied from them.
+
+- [An LLM simulator for daily living with dementia](https://arxiv.org/html/2603.29856v1): in reviews by 14 dementia-care experts, one repeated criticism was that the simulated person agreed too easily. Here, code controls consent.
+- [DemMA](https://github.com/RainieLLM/DemMA): pairs what a simulated person with dementia says with body language. Here, fixed lines are chosen from her mood.
+- [University of Sydney](https://educational-innovation.sydney.edu.au/teaching@sydney/?p=25439): students question AI feedback instead of simply accepting it. Here, they reflect before seeing it.
 
 ## Privacy
 

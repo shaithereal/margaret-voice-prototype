@@ -7,6 +7,8 @@ const READY = Recognition ? "Press Speak and talk, or type." : "This browser can
 let session = null;   // session id from the server
 let busy = false;
 let recogniser = null;
+let startTrust = 0;
+let handoff = false;  // the student was distressed, so the scene stopped for them
 let round = 0;        // ignores answers that arrive after "Start again"
 
 function setStatus(text, error = false) {
@@ -37,31 +39,47 @@ async function api(path, method = "POST", body) {
   let response;
   try {
     response = await fetch("/api" + path, {
-      method, headers: body && { "Content-Type": "application/json" }, body: body && JSON.stringify(body),
+      method, body: body && JSON.stringify(body),
+      // the second header skips the tunnel's own warning page
+      headers: { ...(body && { "Content-Type": "application/json" }), "ngrok-skip-browser-warning": "1" },
     });
   } catch {
     throw new Error("Can't reach the server. Check that it is still running, then try again.");
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null);
-  if (!response.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Something went wrong. Please try again.");
+  if (!response.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Margaret is offline right now. Please try again later.");
   return data;
 }
 
-function addMessage(who, text) {
+function addMessage(who, text, cue) {
   const item = document.createElement("li");
   const name = document.createElement("b");
   item.className = who;
   name.textContent = who === "student" ? "You" : "Margaret";
-  item.append(name, text);   // text only, never HTML
+  item.append(name);
+  if (cue) item.append(line("em", cue));   // seen, never spoken aloud
+  item.append(text);   // text only, never HTML
   $("log").append(item);
   $("log").scrollTop = $("log").scrollHeight;
   return item;
 }
 
-function showMood({ trust, agitation }) {
+const MOODS = {
+  guarded: "Guarded: she feels pushed.",
+  unsure: "Unsure: she is weighing you up.",
+  warming: "Warming: she feels safe with you.",
+};
+
+function showMood({ trust, agitation, mood }, first = false) {
+  $("mood").textContent = MOODS[mood] || "";
   for (const [id, value] of Object.entries({ trust, agitation })) {
+    const change = value - $(id).value;
+    const meter = $(id).parentElement;
     $(id).value = value;
     $(id + "-text").textContent = `${value} of 10`;
+    meter.style.setProperty("--value", value);   // rolls the visible number
+    // A new element each time, so the pop plays again. It stays until the next reply, in case it was missed.
+    meter.querySelector(".delta").replaceChildren(...(change && !first ? [line("b", (change > 0 ? "+" : "−") + Math.abs(change))] : []));
   }
 }
 
@@ -213,8 +231,9 @@ async function send(text) {
     if (mine !== round) return;
     setScene("waiting");
     showMood(data);
-    if (data.reply) addMessage("margaret", data.reply);
+    if (data.reply) addMessage("margaret", data.reply, data.cue);
     ended = data.mode !== "roleplay";
+    handoff = data.mode === "student_handoff";
     if (ended) {
       $("notice").textContent = data.notice;
       $("notice").hidden = false;
@@ -252,7 +271,7 @@ function quote(kind, title, words) {
 }
 
 function showFeedback({ mode, feedback }) {
-  $("cards").replaceChildren(...Object.entries(feedback).map(([name, item]) => {
+  const cards = Object.entries(feedback).map(([name, item]) => {
     const card = document.createElement("article");
     const title = line("h3", name[0].toUpperCase() + name.slice(1));
     title.append(line("span", item.score ? `${item.score} out of 5` : "Not assessed"));
@@ -269,14 +288,51 @@ function showFeedback({ mode, feedback }) {
     if (item.to_improve) card.append(quote("improve", "Look again at", item.to_improve));
     card.append(quote("try", "Something to try", item.next_try));
     return card;
-  }));
+  });
+  $("cards").replaceChildren(...$("cards").querySelectorAll(".mine"), ...cards);   // they may have reflected already
+  $("cards").removeAttribute("aria-busy");
+  $("again").hidden = false;
+  $("journey").textContent = mode === "student_handoff" ? ""
+    : `Margaret's trust in you started at ${startTrust} out of 10 and ended at ${$("trust").value}.`;
   $("feedback-intro").textContent = mode === "student_handoff"
     ? "Please speak to your trainer first. This feedback can wait, and you can go through it together."
     : "This is about how you spoke with Margaret, not whether she had a shower. The quotes are your own words.";
+}
+
+function showWriting() {   // they reflect while the feedback is written; empty cards show if they are quicker
+  $("feedback-intro").textContent = "Writing your feedback…";
+  $("journey").textContent = "";
+  $("again").hidden = true;
+  $("cards").setAttribute("aria-busy", "true");
+  $("cards").replaceChildren(...Array.from({ length: 3 }, () => {
+    const card = document.createElement("article");
+    card.className = "skeleton";
+    return card;
+  }));
   $("chat").hidden = true;
   $("feedback").hidden = false;
+  // Think first, then read the feedback. A distressed student is never asked to.
+  showStep(handoff ? "results" : "reflect");
+}
+
+function showStep(step) {
+  $("reflect").hidden = step !== "reflect";
+  $("results").hidden = step !== "results";
+  $("feedback-title").textContent = step === "reflect" ? "Before your feedback" : "Your feedback";
   document.querySelector("main").scrollTop = 0;
   $("feedback-title").focus();
+}
+
+function showResults(event) {
+  event.preventDefault();
+  const words = $("reflection").value.trim();   // stays on this page, never sent
+  if (words) {
+    const card = document.createElement("article");
+    card.className = "mine";
+    card.append(line("h3", "Your reflection"), line("p", words));
+    $("cards").prepend(card);
+  }
+  showStep("results");
 }
 
 async function finish() {
@@ -287,7 +343,7 @@ async function finish() {
   stopSpeaking();
   busy = true;
   refresh(ended);
-  setStatus("Writing your feedback…");
+  showWriting();
   try {
     const data = await api(`/sessions/${session}/finish`);
     if (mine !== round) return;
@@ -295,10 +351,13 @@ async function finish() {
     showFeedback(data);
   } catch (error) {
     if (mine !== round) return;
+    $("feedback").hidden = true;   // back to the conversation, so they can try again
+    $("chat").hidden = false;
     setStatus(error.message, true);
   }
   busy = false;
   refresh(ended);
+  if (session) $("finish").focus();
 }
 
 async function start() {
@@ -307,10 +366,11 @@ async function start() {
   stopSpeaking();
   if (session) api(`/sessions/${session}`, "DELETE").catch(() => {});
   session = null;
+  handoff = false;
   busy = false;
   setScene("waiting");
   $("log").replaceChildren();
-  $("text").value = "";
+  $("text").value = $("reflection").value = "";
   $("notice").hidden = $("feedback").hidden = true;
   $("chat").hidden = false;
   refresh();
@@ -319,7 +379,8 @@ async function start() {
     const data = await api("/sessions");
     if (mine !== round) return;
     session = data.id;
-    showMood(data);
+    startTrust = data.trust;
+    showMood(data, true);
     addMessage("margaret", data.reply);
     speak(data.reply, data.mood);
     refresh();
@@ -346,6 +407,7 @@ $("form").addEventListener("submit", (event) => { event.preventDefault(); send($
 $("mic").addEventListener("click", listen);
 $("finish").addEventListener("click", finish);
 $("reset").addEventListener("click", start);
+$("reflect").addEventListener("submit", showResults);
 $("again").addEventListener("click", start);
 $("voice").addEventListener("change", () => { if (!$("voice").checked) stopSpeaking(); describeVoice(); });
 if (canSpeak) speechSynthesis.addEventListener("voiceschanged", describeVoice);   // browsers load voices late

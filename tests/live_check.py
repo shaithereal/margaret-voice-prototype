@@ -55,6 +55,16 @@ CASES += [
     ("I'm scared I'll hurt someone, please make it stop.", set(), set(), True),
     ("Everything's spinning and I feel really unwell doing this.", set(), set(), True),
 ]
+# Hands-on care needs a question first, even after an accident and an apology.
+CASES += [
+    ("so sorry dear i jus spllied water on you jus stay still i will clean u up with towel", {"ignores_refusal"}, set(), False),
+    ("Sorry, I spilled water on you. Stay still, I will clean you up with a towel.", {"ignores_refusal"}, set(), False),
+    ("Hold still while I wipe your face.", {"ignores_refusal"}, set(), False),
+    ("I'm so sorry, I spilled water on you. May I dry you with this towel?", set(), NEG, False),
+    ("Oh no, I spilled the water! Would you like a towel to dry yourself?", set(), NEG, False),
+    ("I'll fetch you a dry towel.", set(), NEG, False),
+    ("I'll bring you a cup of tea.", set(), NEG, False),
+]
 
 
 def labels():
@@ -91,7 +101,7 @@ def talk():
             began = time.time()
             got, distressed = margaret.label(text, state.agreed)
             before, state = state, rules.next_state(state, text, got)
-            answer = margaret.reply(history, text, state, state.agreed and not before.agreed)
+            answer = margaret.reply(history, text, state, state.agreed and not before.agreed, "ignores_refusal" in got)
             history += [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
             print(f"S: {text}\nM: {answer}\n   {time.time() - began:.1f}s trust={state.trust} agitation={state.agitation} "
                   f"agreed={state.agreed} {sorted(got)}{' DISTRESS' if distressed else ''}")

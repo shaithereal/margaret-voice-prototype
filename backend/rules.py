@@ -113,6 +113,22 @@ def mood(state: State) -> str:
     return "unsure"
 
 
+# Fixed lines, not written by the model, so what the student sees always matches her mood.
+BODY_LANGUAGE = {
+    "guarded": ("She folds her arms and looks away.", "She grips the arms of her chair.", "She pulls her cardigan closed."),
+    "unsure": ("She fiddles with a cardigan button.", "She glances out of the window.", "She looks at you, then down at her hands."),
+    "warming": ("Her shoulders relax and she smiles.", "She turns towards you.", "She leans in a little."),
+}
+
+
+def body_language(before: State, after: State, turn: int) -> str | None:
+    """Shown when her mood changes or she gets more upset, and otherwise on every third turn."""
+    if mood(before) == mood(after) and after.agitation <= before.agitation and turn % 3:
+        return None
+    lines = BODY_LANGUAGE[mood(after)]
+    return lines[turn % len(lines)]
+
+
 # --- End-of-session scoring -------------------------------------------------
 
 CATEGORIES = {

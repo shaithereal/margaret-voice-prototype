@@ -71,6 +71,11 @@ def test_kind_messages_never_trigger_pressure_keywords(kind):
     assert not rules.keyword_labels(kind)
 
 
+def test_margaret_objects_only_when_the_student_overstepped():
+    assert margaret.OVERSTEPPED in margaret.system_prompt(State(), overstepped=True)
+    assert margaret.OVERSTEPPED not in margaret.system_prompt(State())
+
+
 def test_scores_use_real_words_and_never_reward_pressure():
     turns = [("Would you like tea first?", {"asks_permission"}),
              ("Please, you must shower now", {"asks_permission", "ignores_refusal"})]
@@ -93,3 +98,10 @@ def test_scores_use_real_words_and_never_reward_pressure():
 ])
 def test_clean_reply(raw, agreed, expected):
     assert margaret.clean(raw, agreed) == expected
+
+
+def test_body_language_follows_her_mood_and_is_not_constant():
+    calm, upset = rules.State(), rules.State(trust=2, agitation=7)
+    assert rules.body_language(calm, upset, 1) in rules.BODY_LANGUAGE["guarded"]      # mood changed
+    assert rules.body_language(calm, rules.State(agitation=5), 1) in rules.BODY_LANGUAGE["unsure"]  # more upset
+    assert [bool(rules.body_language(calm, calm, turn)) for turn in range(1, 7)] == [False, False, True] * 2

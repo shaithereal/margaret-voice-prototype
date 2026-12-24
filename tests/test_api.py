@@ -100,7 +100,8 @@ def test_a_hesitant_yes_is_not_consent(client, fake, monkeypatch, words, agreed)
 def test_repeated_force_pauses_the_scene(client, fake):
     url = begin(client)
     fake["flags"] = {"ignores_refusal"}
-    assert say(client, url, "Stand up").json()["mode"] == "roleplay"
+    first = say(client, url, "Stand up").json()
+    assert first["mode"] == "roleplay" and first["cue"] in main.rules.BODY_LANGUAGE["guarded"]
     assert say(client, url, "Stand up now").json()["mode"] == "margaret_pause"
 
 
@@ -148,6 +149,38 @@ def test_other_websites_cannot_use_the_api(client):
 
 def test_security_headers_and_no_public_api_docs(client):
     page = client.get("/")
+    assert 'href="demo.html"' in page.text and "app.js" in client.get("/demo.html").text
     assert page.status_code == 200 and "frame-ancestors 'none'" in page.headers["content-security-policy"]
     assert page.headers["x-content-type-options"] == "nosniff"
     assert [client.get(p).status_code for p in ("/docs", "/redoc", "/openapi.json")] == [404] * 3
+
+
+def test_online_demo_needs_the_password_and_limits_use(client, monkeypatch):
+    monkeypatch.setattr(main, "PASSWORD", "right")
+    monkeypatch.setattr(main, "MAX_POSTS_PER_MINUTE", 2)
+    main._posts.clear()
+    refused = [client.post("/api/sessions"), client.get("/api/health"), client.post("/api/sessions", auth=("x", "wrong")),
+               client.post("/api/sessions", headers={"authorization": "Basic !!"})]
+    assert [r.status_code for r in refused] == [401] * 4 and "www-authenticate" in refused[0].headers
+    assert not main.sessions
+    assert [client.post("/api/sessions", auth=("x", "right")).status_code for _ in range(3)] == [201, 201, 429]
+    main._posts.clear()
+
+
+def test_open_demo_limits_each_visitor(client, monkeypatch):
+    monkeypatch.setattr(main, "ONLINE", True)
+    monkeypatch.setattr(main, "MAX_POSTS_PER_VISITOR", 2)
+    main._posts.clear()
+    start = lambda ip: client.post("/api/sessions", headers={"x-forwarded-for": ip}).status_code
+    assert [start("1.1.1.1") for _ in range(3)] == [201, 201, 429]
+    assert start("2.2.2.2, 9.9.9.9") == 201
+    main._posts.clear()
+
+
+def test_opening_many_chats_closes_the_quietest_one(client, monkeypatch):
+    monkeypatch.setattr(main, "MAX_SESSIONS", 2)
+    quiet, active = begin(client), begin(client)
+    say(client, active, "Hello")
+    begin(client)
+    assert len(main.sessions) == 2
+    assert say(client, quiet, "Hello").status_code == 404 and say(client, active, "Hello").status_code == 200

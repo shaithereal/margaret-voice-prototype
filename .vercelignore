@@ -1,0 +1,4 @@
+# Upload only the page. The password, models and server stay on this computer.
+/*
+!/frontend
+!/vercel.json

@@ -14,7 +14,7 @@
 
 ## Limitations
 
-- A small model sometimes invents a detail or mislabels a message. In my own check it labelled 42 of 43 test messages as expected. That is a small set, not a clinical validation.
+- A small model sometimes invents a detail or mislabels a message. In my own check it labelled 49 of 50 test messages as expected. That is a small set, not a clinical validation.
 - Distress detection can miss someone. It supports a trainer and does not replace one.
 - It judges words only, not tone of voice, pace or body language.
 - Voice input depends on the browser, may struggle with accents or noise, and may send audio to the browser maker. Margaret's voice is still a computer voice, and its ageing has not been judged by listeners or care staff.
