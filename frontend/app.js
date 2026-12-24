@@ -182,27 +182,34 @@ function stopListening() {
 }
 
 function listen() {
-  if (recogniser) { recogniser.stop(); return; }   // second press: finish and send
+  if (recogniser) { recogniser.done = true; recogniser.stop(); return; }   // second press: finish and send
   stopSpeaking();                                  // so the mic doesn't hear Margaret
   const rec = new Recognition();
-  let heard = "", problem = "";
+  let earlier = "", heard = "", problem = "";
   recogniser = rec;
   rec.lang = navigator.language.startsWith("en") ? navigator.language : "en-GB";
   rec.interimResults = true;
+  rec.continuous = !/Android/i.test(navigator.userAgent);   // Android repeats words in this mode; the restart below covers it
   rec.onresult = (event) => {
-    heard = Array.from(event.results, (r) => r[0].transcript).join(" ").trim().slice(0, 500);
+    const words = [earlier, ...Array.from(event.results, (r) => r[0].transcript)].join(" ").replace(/\s+/g, " ").trim();
+    heard = words.slice(0, 500);
     $("text").value = heard;
+    if (words.length > 500) setStatus("That's as long as a message can be. Press Done to send it.");
   };
   rec.onerror = (event) => {
+    if (event.error === "no-speech") return;   // a pause is fine: only Done ends the turn
     problem = {
       "not-allowed": "Microphone access is blocked. Allow it in the browser's address bar, or type instead.",
-      "no-speech": "I didn't hear anything. Press Speak and try again.",
       "audio-capture": "No microphone was found. Please type instead.",
       "network": "Voice input needs an internet connection. Please type instead.",
     }[event.error] || "Voice input stopped working. Try again, or type instead.";
   };
   rec.onend = () => {
     if (recogniser !== rec) return;   // cancelled by Start again or Finish
+    if (!rec.done && !problem) {   // the browser gave up during a pause, so carry on listening
+      earlier = heard;
+      try { rec.start(); return; } catch { problem = "Voice input stopped working. Try again, or type instead."; }
+    }
     stopListening();
     if (heard && !problem) send(heard);
     else setStatus(problem || "I didn't hear anything. Press Speak and try again.", Boolean(problem));
@@ -211,7 +218,7 @@ function listen() {
   $("mic-text").textContent = "Done";
   $("mic").setAttribute("aria-pressed", "true");
   setScene("listening");
-  setStatus("Listening. Your message is sent when you stop talking.");
+  setStatus("Listening. Take your time, then press Done to send.");
 }
 
 async function send(text) {

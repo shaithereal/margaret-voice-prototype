@@ -1,6 +1,6 @@
 /* Colours come from the portrait: cardigan green, net-curtain light, plum yarn. */
 :root {
-  --ink: #22302a; --muted: #53635b; --page: #f1f6f3; --panel: #fff; --line: #d1dcd6;
+  --ink: #22302a; --muted: #53635b; --page: #f1f6f3; --panel: #fff; --line: #d1dcd6; --edge: #a9c4b5;
   --pine: #1b3027; --sage: #3a664d; --sage-soft: #dceae2;
   --plum: #6d3f51; --plum-dark: #53303e; --plum-soft: #f3e9ec;
   --amber: #96490c; --amber-soft: #fdf1e2; --red: #96231b;
@@ -15,8 +15,9 @@
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 .portrait { view-transition-name: portrait; }
 [hidden] { display: none !important; }
-body {
-  margin: 0; height: max(100svh, 660px); display: grid;
+body { margin: 0; }
+body:not(.welcome), .hero {
+  height: max(100svh, 660px); display: grid;
   grid-template: "stage header" auto "stage main" minmax(0, 1fr) "stage footer" auto / minmax(360px, 42%) minmax(0, 1fr);
 }
 header { grid-area: header; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -91,7 +92,7 @@ progress::-moz-progress-bar { background: var(--fill); }
 
 button, .button { font: inherit; font-weight: 600; min-height: 46px; padding: 0 20px; border-radius: 99px; border: 1px solid var(--plum); background: var(--plum); color: #fff; cursor: pointer; white-space: nowrap; transition: background-color .15s, transform .15s; }
 button:hover, .button:hover { background: var(--plum-dark); }
-button:active:not(:disabled) { transform: scale(1.02, .94); }
+button:active:not(:disabled), .button:active { transform: scale(1.02, .94); }
 /* One filled button at a time shows the next step: Send only once there is text, Finish once the scene has stopped. */
 button.quiet, .typing:has(:placeholder-shown) #send { background: transparent; color: var(--plum); }
 button.quiet:hover, .typing:has(:placeholder-shown) #send:hover { background: var(--plum-soft); }
@@ -130,12 +131,105 @@ form { display: flex; align-items: center; gap: 14px; isolation: isolate; }
 #voice-note:empty { display: none; }
 
 /* --- Welcome page --- */
-.welcome main { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
-.welcome h1 { font-size: clamp(2rem, 4vw, 3.2rem); margin: 0 0 16px; }
-.welcome main > * { animation: arrive .5s var(--ease) backwards; }
-.welcome main > :nth-child(2) { animation-delay: .08s; }
-.welcome main > :nth-child(3) { animation-delay: .16s; }
-.welcome main p { margin: 0 0 28px; max-width: 48ch; font-size: 1.1rem; }
+.welcome main { display: block; padding: 0; overflow: visible; }
+.welcome nav { display: flex; gap: 24px; }
+.welcome nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; background: linear-gradient(currentColor 0 0) 0 calc(50% + .75em) / 0 2px no-repeat; transition: background-size .25s var(--ease); }
+.welcome nav a:hover { background-size: 100% 2px; }
+.hero { min-height: 760px; }
+.pitch { --side: max(36px, calc(50% - 374px)); grid-area: main; padding: 0 var(--side); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.pitch > * { animation: arrive .5s var(--ease) backwards; }
+.pitch > :nth-child(2) { animation-delay: .08s; }
+.pitch > :nth-child(3) { animation-delay: .16s; }
+.pitch > :nth-child(4) { animation-delay: .24s; }
+.welcome h1 { font-size: clamp(2rem, 3.6vw, 3.2rem); margin: 0 0 16px; }
+.pitch > p { margin: 0 0 24px; max-width: 52ch; font-size: 1.1rem; }
+
+.hero .about { padding-top: 130px; }
+#cue { font-style: italic; }
+.about #line { font: 1.5rem/1.35 var(--serif); min-height: 4.05em; max-width: 24em; text-wrap: balance; }
+#hear { display: inline-flex; align-items: center; gap: 12px; border-color: #fff; background: transparent; }
+#hear:hover { background: rgb(255 255 255 / .16); }
+#hear.talking .bars i { animation-name: talk; animation-duration: .8s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.hero .meters { margin-top: 20px; }
+.hero aside :focus-visible { outline-color: #fff; }
+
+.taster { width: 100%; margin-top: 24px; padding: 18px 20px; border: 1px solid var(--edge); border-radius: 20px; background: var(--panel); display: grid; gap: 10px; justify-items: end; }
+.taster div { justify-self: stretch; }
+.taster h2 { margin: 0; font-size: 1.35rem; }
+.taster p { margin: 4px 0 0; font-size: .9rem; color: var(--muted); text-wrap: pretty; }
+@media (min-width: 1280px) {
+  .taster { grid-template-columns: 1fr auto; column-gap: 24px; }
+  .taster div { grid-row: 1 / 4; align-self: center; }
+}
+/* Your side of the conversation, so it looks like your messages in the demo. */
+.taster button { min-height: 48px; padding: 10px 18px; border: 2px solid transparent; border-radius: 18px 18px 4px; background: var(--sage-soft); color: var(--ink); font-weight: 400; text-align: left; white-space: normal; transform-origin: 100% 100%; transition: background-color .15s, border-color .15s, transform .15s; }
+.taster button:hover { background: #cbdfd4; transform: translateX(-4px); }
+.taster button[aria-pressed="true"] { border-color: var(--sage); }
+
+.wrap { width: 100%; max-width: 1248px; margin-inline: auto; padding-inline: 36px; }
+.screen { padding-block: 52px; border-top: 1px solid var(--edge); }
+#how { background: var(--panel); }
+.card { position: relative; padding: 14px 18px 14px 74px; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); }
+.card svg, .steps li::before { position: absolute; left: 16px; top: 16px; width: 42px; height: 42px; border-radius: 12px; }
+.card svg { padding: 9px; background: var(--sage-soft); fill: none; stroke: var(--sage); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.screen p, .screen li, .screen dd { text-wrap: pretty; }
+.tint { background: var(--sage-soft); }
+.screen h2, .close h2 { margin: 0 0 16px; font-size: clamp(1.8rem, 3.4vw, 2.9rem); }
+.screen h3 { margin: 0; font-size: 1.25rem; }
+.lead { margin: 0 0 24px; max-width: 58ch; font-size: 1.15rem; text-wrap: pretty; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+
+.what { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+#lab { padding: 24px 28px 28px; border: 1px solid var(--edge); border-radius: 24px; background: var(--panel); display: flex; flex-direction: column; }
+#lab[data-mood="guarded"] .result { background: var(--amber-soft); }
+#lab[data-mood="warming"] .result { background: var(--sage-soft); }
+#lab label { display: flex; justify-content: space-between; margin-top: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#lab input { display: block; width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; --fill: var(--sage); }
+#lab #lab-agitation { --fill: var(--amber); }
+#lab input::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; background: linear-gradient(var(--fill) 0 0) 0 0 / calc(14px + (100% - 28px) * var(--at, .4)) 100% no-repeat var(--line); }
+#lab input::-moz-range-track { height: 12px; border-radius: 99px; background: var(--line); }
+#lab input::-moz-range-progress { height: 12px; border-radius: 99px; background: var(--fill); }
+#lab input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -8px; border: 4px solid var(--fill); border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(27 48 39 / .25); transition: transform .2s var(--ease); }
+#lab input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border: 4px solid var(--fill); border-radius: 50%; background: #fff; }
+#lab input:hover::-webkit-slider-thumb { transform: scale(1.1); }
+#lab input:active::-webkit-slider-thumb { transform: scale(1.22); }
+/* Reaches past the text like the feedback cards; 24px card corner less the 12px gap. */
+.result { flex: 1; min-height: 10.5em; margin: 16px -16px -16px; padding: 16px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px; background: var(--page); transition: background-color .4s; }
+.result p { margin: 0 0 6px; }
+#lab-mood { font: 600 2.2rem/1.2 var(--serif); }
+#lab-cue { font-style: italic; }
+.result #lab-yes { margin-top: 14px; font-weight: 600; }
+.what dl { margin: 0; display: grid; gap: 12px; }
+.what dt { font: 600 1.25rem/1.3 var(--serif); }
+.what dd { margin: 2px 0 0; }
+
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps li { counter-increment: step; background: var(--page); }
+.steps li::before { content: counter(step); display: grid; place-items: center; background: var(--sage); color: #fff; font: 600 1.25rem/1 var(--serif); }
+.steps p { margin: 2px 0 0; }
+.shot { display: block; align-self: start; width: 100%; height: auto; border-radius: 24px; box-shadow: 0 0 0 1px var(--edge), 0 12px 32px rgb(27 48 39 / .14); }
+
+.gains { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gains .card { padding: 72px 18px 16px; }
+.gains strong { display: block; font: 600 1.25rem/1.35 var(--serif); }
+#how h2, #benefits h2 { margin-bottom: 24px; }
+#how .split, #benefits .split { align-items: stretch; }
+.tint #cards { margin: 0; }
+.tint #cards article { height: 100%; border-color: var(--edge); display: flex; flex-direction: column; }
+.tint #cards .quote { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.tint #cards blockquote { font-size: 1.25rem; }
+
+.faq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+.faq p { margin: 2px 0 0; }
+
+.close { position: relative; isolation: isolate; overflow: hidden; background: var(--pine); color: #fff; padding-block: 72px; }
+.close img { position: absolute; z-index: -1; top: 0; right: 0; width: 52%; height: 100%; object-fit: cover; object-position: 50% 16%; mask: linear-gradient(90deg, transparent, rgb(0 0 0 / .07) 8%, rgb(0 0 0 / .25) 18%, rgb(0 0 0 / .52) 29%, rgb(0 0 0 / .75) 40%, rgb(0 0 0 / .93) 52%, #000 62%); }
+.close h2 { max-width: 10.5em; font-size: clamp(2.2rem, 4.2vw, 3.8rem); margin-bottom: 36px; }
+.close .button { background: #fff; border-color: #fff; color: var(--pine); }
+.close .button:hover { background: var(--sage-soft); }
+.close :focus-visible { outline-color: #fff; }
+.welcome footer { padding: 20px 0; }
+@media (prefers-reduced-motion: no-preference) { html:has(.welcome) { scroll-behavior: smooth; } }
 .button { display: inline-flex; align-items: center; justify-content: center; min-width: 180px; min-height: 60px; font-size: 1.2rem; text-decoration: none; }
 
 /* --- Feedback --- */
@@ -180,7 +274,7 @@ footer p { margin: 0; }
 
 @media (max-width: 860px) {
   :root { --bar: 8px; }   /* the side margin is only 16px here */
-  body { height: auto; min-height: 100svh; grid-template: "header" auto "stage" auto "main" 1fr "footer" auto / minmax(0, 1fr); }
+  body:not(.welcome), .hero { height: auto; min-height: 100svh; grid-template: "header" auto "stage" auto "main" 1fr "footer" auto / minmax(0, 1fr); }
   header, main, footer { padding-inline: 16px; }
   main { overflow: visible; }
   aside { min-height: 460px; }
@@ -188,8 +282,18 @@ footer p { margin: 0; }
   .about { margin-top: 170px; padding: 90px 16px 20px; }
   .scene { top: 16px; left: 16px; }
   h1 { font-size: 1.8rem; }
-  .welcome aside { min-height: 400px; }
-  .welcome main { padding-block: 28px; }
+  .hero { min-height: 0; }
+  .welcome aside { min-height: 0; }
+  .welcome .portrait { height: 560px; }
+  .hero .about { margin-top: 250px; padding-top: 90px; }
+  .pitch { padding: 28px 16px 48px; }
+  .wrap { padding-inline: 16px; }
+  .screen { padding-block: 40px; }
+  .split, .what, .faq { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .faq { gap: 12px; }
+  .close { padding-top: 0; }
+  .close img { position: static; display: block; width: 100%; height: 340px; margin-bottom: 8px; object-position: 50% 18%; mask: linear-gradient(#000 45%, rgb(0 0 0 / .75) 62%, rgb(0 0 0 / .25) 84%, transparent); }
+  .taster button { max-width: 92%; }
   #chat { height: auto; }
   #log { min-height: 200px; max-height: 55svh; }
 }
@@ -198,6 +302,16 @@ footer p { margin: 0; }
   .typing { flex: none; }
   .under { flex-wrap: wrap; }
   #finish { flex: 1; }
+  .welcome nav { display: none; }   /* no room beside the name */
+  .pitch .button, .close .button { width: 100%; }
+  .welcome .portrait { height: 350px; }
+  .hero .about { margin-top: 110px; padding-top: 70px; }
+  .about #line { font-size: 1.3rem; }
+  #lab { padding: 20px; }
+  .gains { grid-template-columns: minmax(0, 1fr); }
+  .gains .card { padding: 14px 18px 14px 74px; }
+  .taster { padding: 16px; }
+  .result { margin: 16px -12px -12px; padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }

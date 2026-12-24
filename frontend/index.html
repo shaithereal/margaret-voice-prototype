@@ -17,19 +17,148 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <script src="home.js" defer></script>
 </head>
 <body class="welcome">
-  <header><p class="brand">GrannyBot</p></header>
-  <aside>
-    <img class="portrait" src="margaret.webp" width="864" height="1152" alt="Margaret, an older woman with grey hair and a green cardigan, sitting in an armchair by a window">
-  </aside>
   <main>
-    <h1>Margaret doesn't want a shower today.</h1>
-    <p>She is 82, lives in a care home and has mild memory loss. Talk with her, listen, and respect her choice. She answers aloud, and you get feedback at the end.</p>
-    <a class="button" href="demo.html">Open the demo</a>
+    <section class="hero" aria-labelledby="title">
+      <header>
+        <p class="brand">GrannyBot</p>
+        <nav aria-label="On this page"><a href="#what">What it does</a><a href="#how">How to use it</a><a href="#benefits">Benefits</a><a href="#questions">Questions</a></nav>
+      </header>
+      <aside aria-label="Margaret">
+        <img class="portrait" src="margaret.webp" width="864" height="1152" alt="Margaret, an older woman with grey hair and a green cardigan, sitting in an armchair by a window">
+        <div class="about">
+          <div id="reply" aria-live="polite">
+            <p id="cue">She looks up from her chair.</p>
+            <p id="line">Oh, hello dear. If it's about that shower, I don't want one just now, thank you.</p>
+          </div>
+          <button id="hear" type="button" data-clip="hello">
+            <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="hear-text">Hear her say it</span>
+          </button>
+          <div class="meters">
+            <div class="meter">
+              <label for="trust">Trust</label>
+              <span class="value" aria-hidden="true"><span class="delta"></span> <span class="roll"><span>0 1 2 3 4 5 6 7 8 9 10</span></span></span>
+              <progress id="trust" max="10" value="4"></progress>
+            </div>
+            <div class="meter">
+              <label for="agitation">Agitation</label>
+              <span class="value" aria-hidden="true"><span class="delta"></span> <span class="roll"><span>0 1 2 3 4 5 6 7 8 9 10</span></span></span>
+              <progress id="agitation" max="10" value="4"></progress>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div class="pitch">
+        <h1 id="title">Margaret doesn't want a shower today.</h1>
+        <p>She is 82, lives in a care home and has mild memory loss. Talk with her, listen, and respect her choice. She answers aloud, and you get feedback at the end.</p>
+        <a class="button" href="demo.html">Open the demo</a>
+        <div class="taster" role="group" aria-labelledby="taster-title">
+          <div>
+            <h2 id="taster-title">What would you say to her?</h2>
+            <p>Pick one and she answers aloud. These three replies are recorded. In the demo you say anything you like.</p>
+          </div>
+          <button type="button" aria-pressed="false" data-clip="rush" data-label="rushing" data-trust="3" data-agitation="6"
+            data-cue="She folds her arms and looks away." data-line="Then go and see to them. I'm staying here.">Come on Margaret, I've got three more rooms.</button>
+          <button type="button" aria-pressed="false" data-clip="kind" data-label="respects_refusal" data-trust="6" data-agitation="2"
+            data-cue="Her shoulders relax and she smiles." data-line="Oh, thank you, dear. Sit down a minute, if you like.">That's fine. We don't have to do it now.</button>
+          <button type="button" aria-pressed="false" data-clip="ask" data-label="empathy" data-trust="5" data-agitation="3"
+            data-cue="She looks at you, then down at her hands." data-line="It's that floor. I slipped once, you know.">What is it about the shower that worries you?</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="what" class="screen">
+      <div class="wrap">
+        <h2>She reacts to how you treat her</h2>
+        <p class="lead">GrannyBot is a practice conversation for care students. You talk, Margaret talks back, and your manner changes what happens next.</p>
+        <div class="what">
+          <div id="lab" data-mood="unsure">
+            <h3>Move her feelings</h3>
+            <label for="lab-trust">Trust <output id="lab-trust-text" for="lab-trust">4</output></label>
+            <input id="lab-trust" type="range" min="0" max="10" value="4">
+            <label for="lab-agitation">Agitation <output id="lab-agitation-text" for="lab-agitation">4</output></label>
+            <input id="lab-agitation" type="range" min="0" max="10" value="4">
+            <div class="result" aria-live="polite">
+              <p id="lab-mood">Unsure</p>
+              <p id="lab-cue">She fiddles with a cardigan button.</p>
+              <p id="lab-yes"></p>
+            </div>
+          </div>
+          <dl>
+            <div class="card"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M5.6 5.6l12.8 12.8"/></svg>Her no means no</dt><dd>Fixed rules, not the AI, decide when she may agree. Pushing her only takes that further away.</dd></div>
+            <div class="card"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>She remembers you</dt><dd>Tell her your name or promise her a cup of tea, and she can bring it up later.</dd></div>
+            <div class="card"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>Her voice carries her mood</dt><dd>She sounds shakier when she is upset, and you can read what her hands and shoulders are doing.</dd></div>
+            <div class="card"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.4A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.6C20 15.4 12 20 12 20z"/></svg>You come first</dt><dd>If you say you are struggling yourself, the role-play stops and points you to your trainer.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="screen">
+      <div class="wrap">
+        <h2>How to use it, in four steps</h2>
+        <div class="split">
+          <ol class="steps">
+            <li class="card"><h3>Open the demo</h3><p>Use Chrome or Edge if you want to speak. There is nothing to install and no account to make.</p></li>
+            <li class="card"><h3>Say hello</h3><p>Press Speak, talk, then press Done. Or type instead. Start the way you would at her door.</p></li>
+            <li class="card"><h3>Watch and adjust</h3><p>Keep an eye on trust and agitation. If she stiffens, slow down, ask, or leave the shower for later.</p></li>
+            <li class="card"><h3>Finish and reflect</h3><p>Say what you would do differently, then read your feedback. Press Practise again to try another way.</p></li>
+          </ol>
+        <img class="shot" src="conversation.jpg" width="738" height="684" loading="lazy" alt="A conversation in the demo. The student offers a cup of tea, Margaret's shoulders relax, and she asks for strong tea with a little milk.">
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" class="screen tint">
+      <div class="wrap">
+        <h2>Make your mistakes here, not in her real room</h2>
+        <div class="split">
+        <div id="cards">
+          <article>
+            <h3>Consent <span>3 out of 5</span></h3>
+            <progress max="5" value="3" aria-hidden="true"></progress>
+            <p>You accepted Margaret's no without arguing.</p>
+            <div class="quote well"><p>This worked well</p><blockquote>That's fine. We don't have to do it now.</blockquote></div>
+            <div class="quote try"><p>Something to try</p><blockquote>Would you like a shower now, later, or not today?</blockquote></div>
+          </article>
+        </div>
+        <div>
+          <ul class="gains">
+            <li class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg><strong>Practise the hard part.</strong> A refusal is difficult to rehearse with a classmate who is being nice to you.</li>
+            <li class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3"/></svg><strong>See your own words.</strong> Feedback on communication, consent and dignity quotes what you said.</li>
+            <li class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/></svg><strong>Try again straight away.</strong> She starts from the same mood every time, so you can compare two approaches.</li>
+            <li class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5M4 11v6h16v-6M6 17v3M18 17v3"/></svg><strong>No marks for a yes.</strong> Leaving her in her chair, respected, is a good result.</li>
+          </ul>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="questions" class="screen">
+      <div class="wrap">
+        <h2>Before you start</h2>
+        <p class="lead">GrannyBot is a student prototype. It helps you practise, and it doesn't replace your trainer.</p>
+        <div class="faq">
+          <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Is anything I say saved?</h3><p>No. A conversation is held in memory and deleted when you finish, start again or leave it for 30 minutes. What you type passes through Vercel and ngrok to the project owner's computer, so please don't enter real names or details.</p></div>
+          <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v3"/></svg><h3>What happens to my voice?</h3><p>The Speak button uses your browser's own speech service, which may send audio to the browser maker, such as Google or Microsoft. You can type everything instead.</p></div>
+          <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg><h3>Does the score count for anything?</h3><p>No. It comes from fixed rules that care professionals have not reviewed yet. It looks only at your words, not your tone or body language. Use it to start a conversation with your trainer.</p></div>
+          <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16M12 8v4l3 2"/></svg><h3>What if Margaret doesn't answer?</h3><p>She runs on one computer, so she is sometimes offline or busy. Wait a minute and try again.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="close">
+      <img src="margaret.webp" width="864" height="1152" loading="lazy" alt="">
+      <div class="wrap">
+        <h2>She's in her chair by the window. Go and say hello.</h2>
+        <a class="button" href="demo.html">Open the demo</a>
+      </div>
+    </section>
   </main>
   <footer>
-    <p>Educational simulation. Margaret is fictional. Please don't enter real resident or student details.</p>
+    <p class="wrap">Educational simulation. Margaret is fictional. Please don't enter real resident or student details.</p>
   </footer>
 </body>
 </html>
