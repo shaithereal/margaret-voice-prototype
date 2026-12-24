@@ -412,6 +412,7 @@ $("again").addEventListener("click", start);
 $("voice").addEventListener("change", () => { if (!$("voice").checked) stopSpeaking(); describeVoice(); });
 if (canSpeak) speechSynthesis.addEventListener("voiceschanged", describeVoice);   // browsers load voices late
 describeVoice();
+if (["localhost", "127.0.0.1"].includes(location.hostname)) $("where").textContent = "What you type, and Margaret's built-in voice, stay on this computer.";
 window.addEventListener("pagehide", () => {
   stopSpeaking();
   if (session) fetch(`/api/sessions/${session}`, { method: "DELETE", keepalive: true });

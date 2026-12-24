@@ -91,11 +91,11 @@ python -m tests.live_check consent
 python -m tests.live_check speech
 ```
 
-## Online demo (this branch only)
+## Online demo
 
 Vercel serves the page and passes `/api` through an ngrok tunnel to the owner's computer, so the demo works only while that computer is on. `go-online.bat` starts it. There is no password: the API accepts up to 40 requests a minute from each visitor and 120 in total. To lock it, set `MARGARET_PASSWORD` before running `go-online.bat`.
 
-What visitors type passes through Vercel and ngrok. The points below describe the version that runs on your own computer.
+What visitors type passes through Vercel and ngrok. The privacy points below describe the version that runs on your own computer.
 
 ## Related work
 

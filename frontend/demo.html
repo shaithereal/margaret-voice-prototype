@@ -26,13 +26,13 @@
       <div class="meters">
         <div class="meter">
           <label for="trust">Trust</label>
-          <span class="value" aria-hidden="true"><span class="delta"></span> <span class="roll"><span>0 1 2 3 4 5 6 7 8 9 10</span></span></span>
+          <span class="value" aria-hidden="true"><span class="delta"></span> <span class="roll"><span>0 1 2 3 4 5 6 7 8 9 10</span></span> of 10</span>
           <output id="trust-text" class="sr-only" for="trust">4 of 10</output>
           <progress id="trust" max="10" value="4"></progress>
         </div>
         <div class="meter">
           <label for="agitation">Agitation</label>
-          <span class="value" aria-hidden="true"><span class="delta"></span> <span class="roll"><span>0 1 2 3 4 5 6 7 8 9 10</span></span></span>
+          <span class="value" aria-hidden="true"><span class="delta"></span> <span class="roll"><span>0 1 2 3 4 5 6 7 8 9 10</span></span> of 10</span>
           <output id="agitation-text" class="sr-only" for="agitation">4 of 10</output>
           <progress id="agitation" max="10" value="4"></progress>
         </div>
@@ -75,14 +75,14 @@
         <p id="feedback-intro" role="status"></p>
         <div id="cards"></div>
         <p id="journey"></p>
-      <button id="again" type="button">Practise again</button>
+        <button id="again" type="button">Practise again</button>
       </div>
     </section>
   </main>
 
   <footer>
     <p>Educational simulation. Margaret is fictional, so please don't enter real resident or student details. Conversations are not saved.
-      The microphone uses your browser's speech service, which may send audio to the browser maker (for example Google or Microsoft). This is an online demo: what you type passes through Vercel and ngrok to the project owner's computer, where Margaret runs.</p>
+      The microphone uses your browser's speech service, which may send audio to the browser maker (for example Google or Microsoft). <span id="where">This is an online demo: what you type passes through Vercel and ngrok to the project owner's computer, where Margaret runs.</span></p>
   </footer>
 </body>
 </html>
