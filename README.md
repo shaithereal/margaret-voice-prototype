@@ -15,17 +15,40 @@ Educational simulation only. Do not enter real student or resident details.
 
 ## Run it (Windows)
 
-You need Python 3.12, [Ollama](https://ollama.com), and Chrome or Edge for voice. It was built and tested on an RTX 4050 laptop GPU with 6 GB; without a GPU, replies will be much slower.
+**Just want to try it?** Use the [live demo](https://grannybot-ai.vercel.app). There is nothing to install.
 
-**Easiest way:** install Python 3.12 and Ollama, download this repo (**Code > Download ZIP**, then unzip it), and double-click `start-demo.bat`. It downloads whatever is missing (about 4 GB the first time), starts Margaret and opens her in your browser. Close its window to stop. Windows may warn about a downloaded file: choose **More info > Run anyway** if you trust this repo.
+### What you need
 
-**Or set it up by hand.** Run these from this folder:
+This repo holds only the code. The AI model and voice are too big for GitHub, so they are downloaded the first time you start it.
+
+| You need | Where to get it | Size |
+|---|---|---|
+| Windows 10 or 11 | | |
+| **Python 3.12** exactly, not a newer version | [Python 3.12.10 installer](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) | 26 MB |
+| **Ollama**, which runs the AI | [ollama.com/download](https://ollama.com/download) | 2.1 GB |
+| Chrome or Edge, to speak to her | Any browser works if you type | |
+| About 4 GB more to download | `start-demo.bat` does this for you | 4 GB |
+
+Allow about 15 GB of free disk space and 16 GB of memory. A graphics card is optional. On the laptop it was built on (RTX 4050, 6 GB), replies are quick. Without the graphics card, the same laptop took about 13 seconds per reply.
+
+### Start it
+
+1. Install Python 3.12 and Ollama from the table, then open Ollama once.
+2. On this page, choose **Code > Download ZIP**, then unzip it. Don't run it from inside the zip.
+3. Double-click `start-demo.bat`. The first start downloads the AI model (3.3 GB), the voice (354 MB) and the Python packages. Later starts skip the big downloads.
+4. Margaret opens in your browser. Keep the black window open while you use her, and close it to stop.
+
+If something is missing, the window says what to install. Windows may warn about a downloaded file: choose **More info > Run anyway** if you trust this repo.
+
+### Or set it up by hand
+
+Run these from this folder:
 
 ```powershell
 ollama pull qwen3.5:4b
 ```
 ```powershell
-python -m pip install -r requirements.txt
+py -3.12 -m pip install -r requirements.txt
 ```
 
 Download Margaret's British voice (354 MB, [Kokoro](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)). Without it, the page uses the browser's own voice.
@@ -43,7 +66,7 @@ curl.exe -L -o voice_model/voices-v1.0.bin https://github.com/thewh1teagle/kokor
 Start it:
 
 ```powershell
-python -m uvicorn backend.main:app --port 8000
+py -3.12 -m uvicorn backend.main:app --port 8000
 ```
 
 Open <http://localhost:8000>. Press **Speak**, allow the microphone, and talk. Take your time: your message is sent when you press **Done**. You can always type instead.
@@ -73,22 +96,22 @@ Optional settings (environment variables): `MARGARET_MODEL` and `OLLAMA_URL`.
 Automated tests, no Ollama needed:
 
 ```powershell
-python -m pytest
+py -3.12 -m pytest
 ```
 
 Checks against the real model (each takes well under a minute). Read the replies yourself, as they vary:
 
 ```powershell
-python -m tests.live_check labels
+py -3.12 -m tests.live_check labels
 ```
 ```powershell
-python -m tests.live_check talk
+py -3.12 -m tests.live_check talk
 ```
 ```powershell
-python -m tests.live_check consent
+py -3.12 -m tests.live_check consent
 ```
 ```powershell
-python -m tests.live_check speech
+py -3.12 -m tests.live_check speech
 ```
 
 ## Online demo
@@ -117,6 +140,8 @@ These informed the design or point the same way. No code was copied from them.
 
 | Problem | Fix |
 |---|---|
+| "Python 3.12 is needed" | Install the exact version in [What you need](#what-you-need). It can sit beside a newer Python. |
+| "Ollama is needed" just after installing it | Close the window and open `start-demo.bat` again. If it still says so, restart the computer. |
 | "Margaret isn't available" | Start Ollama, then check `ollama list` shows `qwen3.5:4b`. |
 | "Margaret is waking up" | The model is loading. The first start took about 40 seconds here. |
 | Margaret doesn't sound British | Check that both voice files are in `voice_model`, then restart the server. |

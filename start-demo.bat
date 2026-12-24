@@ -11,11 +11,12 @@ curl.exe -fs -m 5 "%SITE%/api/health" >nul 2>&1 && (start "" "%SITE%" & exit /b 
 set "PY=py -3.12"
 %PY% --version >nul 2>&1 || set "PY=python"
 %PY% -c "import sys; sys.exit(sys.version_info[:2] != (3, 12))" >nul 2>&1 || (
-  echo Python 3.12 is needed. Install it from https://www.python.org/downloads/ and open this file again.
+  echo Python 3.12 is needed. A newer version will not work.
+  echo Install it from https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe and open this file again.
   goto failed
 )
 where ollama >nul 2>&1 || (
-  echo Ollama is needed. Install it from https://ollama.com and open this file again.
+  echo Ollama is needed. Install it from https://ollama.com/download and open this file again.
   goto failed
 )
 ollama list >nul 2>&1 || (
