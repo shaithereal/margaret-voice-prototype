@@ -402,7 +402,6 @@ async function waitForModel(mine) {
     const health = await api("/health", "GET");
     localVoice = health.voice;
     describeVoice();
-    if (health.groq) $("where").textContent = "What you type is sent to Groq, an online AI service that writes Margaret's replies, and through the project owner's computer, which makes her voice.";
     if (mine !== round || busy) return;
     if (health.ready) return setStatus(READY);
     if (!health.installed) setStatus(`Margaret isn't available. Start Ollama and check that ${health.model} is installed.`, true);

@@ -76,12 +76,12 @@ Open <http://localhost:8000>. Press **Speak**, allow the microphone, and talk. T
 | File | Job |
 |---|---|
 | `backend/rules.py` | Mood, body language, consent, safety stop, memory and scores. Plain Python, no AI. |
-| `backend/margaret.py` | The three AI jobs, their prompts, and the choice between Groq and the local model. |
+| `backend/margaret.py` | The three Qwen jobs and their prompts. |
 | `backend/voice.py` | Margaret's British voice, made on this computer: a blended voice, plus layers that age it and add mood and hesitations. The written reply stays free of the added stammers. |
 | `backend/main.py` | The web server and in-memory sessions. |
 | `frontend/` | The page, microphone and spoken replies. |
 
-| AI job | Temperature |
+| Qwen job | Temperature |
 |---|---|
 | Label the student's message | 0 |
 | Speak as Margaret | 0.4 |
@@ -90,18 +90,6 @@ Open <http://localhost:8000>. Press **Speak**, allow the microphone, and talk. T
 Thinking mode is off for all three. The model is not fine-tuned.
 
 Optional settings (environment variables): `MARGARET_MODEL` and `OLLAMA_URL`.
-
-### Optional: use Groq
-
-By default the AI runs on your computer. With a [Groq](https://console.groq.com) key, Groq's online Qwen3.8 27B writes the replies, labels and feedback comments instead.
-
-1. Create a file named `.env` in this folder, with one line: `GROQ_API_KEY=your-key`. Git ignores it. Never share or upload it.
-2. Restart Margaret.
-
-- **Backup:** if Groq is slow, offline or over its limit, the local model answers instead. Keep Ollama running.
-- **Limit:** Groq's documentation lists 10 requests a minute and 100 a day for this model. Each message uses two, or three if it may show student distress.
-- **Privacy:** what the student types is sent to Groq. The page says so.
-- **Not yet checked:** the 50-message label check was run on the local model only.
 
 ## Tests
 
@@ -130,7 +118,7 @@ py -3.12 -m tests.live_check speech
 
 Vercel serves the page and passes `/api` through an ngrok tunnel to the owner's computer, so the demo works only while that computer is on. `go-online.bat` starts it. There is no password: the API accepts up to 40 requests a minute from each visitor and 120 in total. To lock it, set `MARGARET_PASSWORD` before running `go-online.bat`.
 
-What visitors type passes through Vercel and ngrok, and goes to Groq if a key is set. The privacy points below describe the version that runs on your own computer.
+What visitors type passes through Vercel and ngrok. The privacy points below describe the version that runs on your own computer.
 
 ## Related work
 
@@ -143,8 +131,8 @@ These informed the design or point the same way. No code was copied from them.
 ## Privacy
 
 - Conversations stay in memory. They are deleted on Finish, on Start again, or after 30 idle minutes, and are never written to disk.
-- No cookies, browser storage or analytics.
-- What the student types stays on this computer, unless you [turn on Groq](#optional-use-groq).
+- No cookies, browser storage, analytics or API keys.
+- What the student types stays on this computer.
 - Margaret's voice is made on this computer.
 - **Exception:** the Speak button uses the browser's speech service, which may send audio to the browser maker. If the voice files are missing, the page uses the browser's voice instead and says so if that one is online.
 
