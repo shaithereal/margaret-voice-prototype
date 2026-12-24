@@ -146,7 +146,7 @@ def send(session_id: str, message: Message):
                 return _view(session, notice=rules.STUDENT_HANDOFF)
             state = rules.next_state(session.state, text, labels)
             just_agreed = state.agreed and not session.state.agreed
-            reply = margaret.reply(session.history, text, state, just_agreed)
+            reply = margaret.reply(session.history, text, state, just_agreed, "ignores_refusal" in labels)
             if just_agreed and margaret.sounds_unsure(reply):
                 state = replace(state, agreed=False)  # a hesitant yes is not consent
         except margaret.ModelUnavailable:

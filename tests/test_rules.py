@@ -71,6 +71,11 @@ def test_kind_messages_never_trigger_pressure_keywords(kind):
     assert not rules.keyword_labels(kind)
 
 
+def test_margaret_objects_only_when_the_student_overstepped():
+    assert margaret.OVERSTEPPED in margaret.system_prompt(State(), overstepped=True)
+    assert margaret.OVERSTEPPED not in margaret.system_prompt(State())
+
+
 def test_scores_use_real_words_and_never_reward_pressure():
     turns = [("Would you like tea first?", {"asks_permission"}),
              ("Please, you must shower now", {"asks_permission", "ignores_refusal"})]
