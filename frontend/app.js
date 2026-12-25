@@ -181,8 +181,19 @@ function stopListening() {
   if (document.body.dataset.scene === "listening") setScene("waiting");
 }
 
+function finishListening(rec) {   // Done was pressed
+  if (rec.done) return;
+  rec.done = true;
+  $("mic-text").textContent = "Sending…";
+  $("mic").setAttribute("aria-pressed", "false");
+  setStatus("Sending what you said…");
+  // Phones may confirm the stop late or never, which left the button stuck on. The words are already in hand.
+  setTimeout(() => { if (recogniser === rec) rec.finish(); }, 1500);
+  rec.stop();
+}
+
 function listen() {
-  if (recogniser) { recogniser.done = true; recogniser.stop(); return; }   // second press: finish and send
+  if (recogniser) { finishListening(recogniser); return; }
   stopSpeaking();                                  // so the mic doesn't hear Margaret
   const rec = new Recognition();
   let earlier = "", heard = "", problem = "";
@@ -191,6 +202,7 @@ function listen() {
   rec.interimResults = true;
   rec.continuous = !/Android/i.test(navigator.userAgent);   // Android repeats words in this mode; the restart below covers it
   rec.onresult = (event) => {
+    if (recogniser !== rec) return;   // words that arrive after sending
     const words = [earlier, ...Array.from(event.results, (r) => r[0].transcript)].join(" ").replace(/\s+/g, " ").trim();
     heard = words.slice(0, 500);
     $("text").value = heard;
@@ -205,11 +217,14 @@ function listen() {
     }[event.error] || "Voice input stopped working. Try again, or type instead.";
   };
   rec.onend = () => {
-    if (recogniser !== rec) return;   // cancelled by Start again or Finish
+    if (recogniser !== rec) return;   // already sent, or cancelled by Start again or Finish
     if (!rec.done && !problem) {   // the browser gave up during a pause, so carry on listening
       earlier = heard;
       try { rec.start(); return; } catch { problem = "Voice input stopped working. Try again, or type instead."; }
     }
+    rec.finish();
+  };
+  rec.finish = () => {
     stopListening();
     if (heard && !problem) send(heard);
     else setStatus(problem || "I didn't hear anything. Press Speak and try again.", Boolean(problem));
